@@ -1,0 +1,1368 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Caviar</title>
+<style>
+  :root {
+    --ink: #161a33;
+    --ink-soft: rgba(22, 26, 51, .62);
+    --accent-a: #6d5dfc;
+    --accent-b: #e8489a;
+    --zone: #ff3b6b;
+    --glass-top: rgba(255, 255, 255, .46);
+    --glass-bottom: rgba(255, 255, 255, .16);
+    --glass-stroke: rgba(255, 255, 255, .62);
+    --shadow: 0 12px 40px rgba(34, 28, 92, .20), 0 2px 6px rgba(34, 28, 92, .08);
+    --spring: cubic-bezier(.34, 1.56, .64, 1);
+    --side-w: 184px;
+    --panel-w: 300px;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    overflow: hidden;
+    font: 14px/1.4 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    color: var(--ink);
+    background: #dfe3ff;
+    user-select: none;
+  }
+
+  /* ---------- fond vivant ---------- */
+  .bg { position: fixed; inset: 0; overflow: hidden; z-index: 0;
+        background: linear-gradient(135deg, #e7e9ff 0%, #f7e8f6 50%, #e2f4fb 100%); }
+  .blob { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .75;
+          animation: drift 26s ease-in-out infinite alternate; }
+  .b1 { width: 46vw; height: 46vw; left: -10vw; top: -14vw; background: #8b7bff; }
+  .b2 { width: 40vw; height: 40vw; right: -8vw; top: 10vh; background: #ff7ab8; animation-delay: -8s; }
+  .b3 { width: 38vw; height: 38vw; left: 22vw; bottom: -18vw; background: #43d3f0; animation-delay: -14s; }
+  .b4 { width: 24vw; height: 24vw; right: 18vw; bottom: 4vh; background: #ffc56b; opacity: .55; animation-delay: -4s; }
+  @keyframes drift {
+    0%   { transform: translate(0, 0) scale(1); }
+    50%  { transform: translate(6vw, 4vh) scale(1.08); }
+    100% { transform: translate(-4vw, 6vh) scale(.95); }
+  }
+
+  /* ---------- verre liquide ---------- */
+  .glass {
+    position: relative;
+    background: linear-gradient(160deg, var(--glass-top), var(--glass-bottom));
+    backdrop-filter: blur(26px) saturate(190%);
+    -webkit-backdrop-filter: blur(26px) saturate(190%);
+    border: 1px solid var(--glass-stroke);
+    box-shadow: var(--shadow),
+                inset 0 1px 1px rgba(255, 255, 255, .95),
+                inset 0 -1px 2px rgba(255, 255, 255, .25),
+                inset 0 0 18px rgba(255, 255, 255, .18);
+  }
+  .glass::before {           /* reflet spéculaire */
+    content: ""; position: absolute; inset: 1px; border-radius: inherit; pointer-events: none;
+    background: linear-gradient(180deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,0) 42%);
+    opacity: .55;
+  }
+
+  .bar { position: fixed; left: 50%; transform: translateX(-50%); z-index: 10;
+         display: flex; align-items: center; gap: 4px; padding: 6px; border-radius: 24px;
+         white-space: nowrap; max-width: calc(100vw - 24px); }
+  .top { top: 50px; }
+  .bottom { bottom: 14px; padding: 5px 6px 5px 16px; }
+  .sep { width: 1px; height: 22px; margin: 0 6px; background: rgba(22, 26, 51, .12); flex: none; }
+
+  .btn {
+    position: relative; display: inline-flex; align-items: center; gap: 7px;
+    height: 36px; min-width: 36px; padding: 0 12px; justify-content: center;
+    border: 1px solid rgba(255, 255, 255, .55); border-radius: 18px;
+    background: rgba(255, 255, 255, .28); color: var(--ink);
+    font: inherit; font-weight: 550; cursor: pointer; white-space: nowrap;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8);
+    transition: background .2s, transform .35s var(--spring), box-shadow .2s;
+  }
+  .btn.icon { padding: 0; width: 36px; }
+  .btn:hover { background: rgba(255, 255, 255, .55); }
+  .btn:active { transform: scale(.93); }
+  .btn:disabled { opacity: .4; pointer-events: none; }
+  .btn svg { width: 18px; height: 18px; flex: none; }
+  .btn.on { background: rgba(109, 93, 252, .22); border-color: rgba(109, 93, 252, .45); }
+  .btn.primary {
+    color: #fff; border-color: rgba(255, 255, 255, .45);
+    background: linear-gradient(135deg, rgba(109, 93, 252, .92), rgba(232, 72, 154, .88));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), 0 6px 18px rgba(150, 70, 200, .35);
+  }
+  .btn.primary:hover { filter: brightness(1.08); }
+
+  .label { min-width: 64px; text-align: center; font-variant-numeric: tabular-nums;
+           font-weight: 600; color: var(--ink-soft); }
+
+  .search { display: flex; align-items: center; height: 36px; padding: 0 4px 0 12px; gap: 6px;
+            border-radius: 18px; background: rgba(255, 255, 255, .34);
+            border: 1px solid rgba(255, 255, 255, .55);
+            box-shadow: inset 0 1px 3px rgba(34, 28, 92, .08); }
+  .search svg { width: 16px; height: 16px; color: var(--ink-soft); }
+  .search input { width: 150px; border: 0; outline: 0; background: transparent; font: inherit; color: var(--ink); }
+  .search .btn { height: 28px; border-radius: 14px; padding: 0 10px; font-size: 13px; }
+
+  .status { font-size: 13px; color: var(--ink-soft); margin-right: 8px; }
+  .status b { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+  .switch { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 10px;
+            border-radius: 18px; cursor: pointer; font-weight: 550; }
+  .switch:hover { background: rgba(255, 255, 255, .3); }
+  .track { width: 38px; height: 22px; border-radius: 11px; position: relative; flex: none;
+           background: rgba(22, 26, 51, .16); transition: background .25s;
+           box-shadow: inset 0 1px 2px rgba(0, 0, 0, .12); }
+  .track::after { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px;
+                  border-radius: 50%; background: #fff; box-shadow: 0 2px 5px rgba(0, 0, 0, .2);
+                  transition: transform .35s var(--spring); }
+  .switch.on .track { background: linear-gradient(135deg, var(--accent-a), var(--accent-b)); }
+  .switch.on .track::after { transform: translateX(16px); }
+
+  /* ---------- page ---------- */
+  .stage { position: fixed; inset: 44px 0 0 0; z-index: 1; overflow: auto; padding: 76px 32px 90px;
+           transition: padding .35s; }
+  .stage::-webkit-scrollbar { width: 12px; height: 12px; }
+  .stage::-webkit-scrollbar-thumb { background: rgba(22, 26, 51, .18); border-radius: 6px;
+                                    border: 3px solid transparent; background-clip: padding-box; }
+  .sheet { position: relative; margin: 0 auto; background: #fff; border-radius: 6px;
+           box-shadow: 0 30px 70px rgba(34, 28, 92, .28), 0 4px 12px rgba(34, 28, 92, .12);
+           transition: opacity .2s; }
+  .sheet img { display: block; width: 100%; height: 100%; border-radius: 6px; pointer-events: none; }
+  .overlay { position: absolute; inset: 0; cursor: crosshair; }
+
+  .zone { position: absolute; border-radius: 3px;
+          background: rgba(20, 16, 40, .52); border: 1.5px solid var(--zone);
+          box-shadow: 0 0 0 3px rgba(255, 59, 107, .18);
+          animation: pop .35s var(--spring); }
+  .zone.draft { background: rgba(255, 59, 107, .12); border-style: dashed; animation: none; }
+  .zone .x, .zone .rep { position: absolute; top: -10px; width: 20px; height: 20px;
+             border-radius: 50%; border: 0; padding: 0; cursor: pointer;
+             background: #fff; color: var(--zone); font: 700 13px/20px system-ui;
+             box-shadow: 0 2px 8px rgba(0, 0, 0, .25); opacity: 0; transform: scale(.6);
+             transition: opacity .15s, transform .25s var(--spring); z-index: 2; }
+  .zone .x { right: -10px; }
+  .zone .rep { right: 14px; display: grid; place-items: center; color: var(--accent-a); }
+  .zone .rep svg { width: 12px; height: 12px; }
+  .zone:hover .x, .zone:hover .rep { opacity: 1; transform: scale(1); }
+  .zone .tag { display: none; }
+  .preview .zone { background: #000; border-color: #000; box-shadow: none; }
+  .preview .zone .x, .preview .zone .rep { display: none; }
+  .preview.pseudo .zone { background: #ebedf2; border-color: #ebedf2; }
+  .preview.pseudo .zone .tag { display: flex; position: absolute; inset: 0; align-items: center; justify-content: center;
+                               color: #454a61; font-family: Arial, Helvetica, sans-serif; white-space: nowrap;
+                               overflow: hidden; }
+  @keyframes pop { from { transform: scale(.85); opacity: 0; } }
+
+  /* ---------- accueil ---------- */
+  .empty { position: fixed; inset: 0; z-index: 2; display: grid; place-items: center; }
+  .card { width: 420px; max-width: calc(100vw - 32px); padding: 40px 36px 32px; border-radius: 32px;
+          text-align: center; }
+  .card img { width: 96px; height: 96px; filter: drop-shadow(0 10px 22px rgba(109, 93, 252, .35)); }
+  .card h1 { margin: 14px 0 4px; font: 700 30px/1.1 "Segoe UI Variable Display", "Segoe UI", sans-serif;
+             letter-spacing: -.02em; }
+  .card p { margin: 0 0 24px; color: var(--ink-soft); }
+  .card .btn { height: 44px; padding: 0 22px; border-radius: 22px; font-size: 15px; }
+  .card .choices { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .empty .card small { display: block; margin-top: 14px; color: var(--ink-soft); }
+  body.dragging .empty .card { outline: 2px dashed var(--accent-a); outline-offset: 6px; }
+
+  /* ---------- notifications & dialogues ---------- */
+  .toasts { position: fixed; top: 112px; right: 18px; z-index: 30; display: flex; flex-direction: column; gap: 8px; }
+  .toast { width: max-content; max-width: 360px; padding: 12px 16px 12px 14px; border-radius: 18px; display: flex;
+           gap: 10px; animation: slide .45s var(--spring); }
+  .toast > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .toast .dot { flex: none; width: 10px; height: 10px; margin-top: 5px; border-radius: 50%; background: #22c55e;
+                box-shadow: 0 0 0 4px rgba(34, 197, 94, .2); }
+  .toast.warn .dot { background: #f59e0b; box-shadow: 0 0 0 4px rgba(245, 158, 11, .2); }
+  .toast.err .dot { background: var(--zone); box-shadow: 0 0 0 4px rgba(255, 59, 107, .2); }
+  .toast .act { display: block; margin-top: 8px; height: 30px; font-size: 12.5px; border-radius: 12px; }
+  .toast.out { opacity: 0; transform: translateX(30px); transition: .3s; }
+  @keyframes slide { from { opacity: 0; transform: translateX(40px) scale(.95); } }
+
+  .modal { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center;
+           background: rgba(30, 24, 70, .18); backdrop-filter: blur(4px); }
+  .modal .card { width: 400px; padding: 26px; text-align: left; animation: pop .4s var(--spring); }
+  .modal h2 { margin: 0 0 6px; font-size: 18px; }
+  .modal p { margin: 0 0 16px; white-space: pre-line; }
+  .modal input { width: 100%; height: 40px; padding: 0 14px; margin-bottom: 16px; border-radius: 14px;
+                 border: 1px solid rgba(255, 255, 255, .7); background: rgba(255, 255, 255, .5);
+                 font: inherit; outline: none; user-select: text; }
+  .modal input:focus { border-color: var(--accent-a); }
+  .modal .actions { display: flex; justify-content: flex-end; gap: 8px; }
+  .modal .actions .btn { height: 38px; font-size: 14px; padding: 0 16px; }
+  .progress { height: 10px; border-radius: 5px; background: rgba(22, 26, 51, .1); overflow: hidden; margin: 6px 0 4px; }
+  .progress i { display: block; height: 100%; width: 0; border-radius: 5px; transition: width .3s;
+                background: linear-gradient(90deg, var(--accent-a), var(--accent-b)); }
+
+  /* ---------- détection automatique (panneau de droite) ---------- */
+  .zone.auto { border-color: #f59e0b; box-shadow: 0 0 0 3px rgba(245, 158, 11, .22); }
+  .zone.auto .x { color: #d97706; }
+  .zone.flash { animation: flash 1.2s ease-out; }
+  @keyframes flash { 0%, 40% { box-shadow: 0 0 0 10px rgba(245, 158, 11, .55); } }
+  .preview .zone.auto { border-color: #000; box-shadow: none; }
+  .preview.pseudo .zone.auto { border-color: #ebedf2; }
+
+  .panel { position: fixed; top: 112px; right: 16px; bottom: 80px; width: var(--panel-w); z-index: 9;
+           border-radius: 24px; display: flex; flex-direction: column; overflow: hidden;
+           transition: transform .45s var(--spring), opacity .25s; }
+  body:not(.panel-open) .panel { transform: translateX(340px); opacity: 0; pointer-events: none; }
+  body.panel-open .stage { padding-right: calc(var(--panel-w) + 40px); }
+  body.panel-open .toasts { right: calc(var(--panel-w) + 36px); }
+  .panel header { padding: 16px 18px 10px; }
+  .panel h3 { margin: 0; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+  .panel h3 svg { width: 18px; height: 18px; color: var(--accent-a); }
+  .panel header p { margin: 6px 0 0; font-size: 12.5px; color: var(--ink-soft); }
+  .panel .list { flex: 1; overflow: auto; padding: 0 10px 10px; }
+  .panel .list::-webkit-scrollbar, .side ::-webkit-scrollbar, .prefs-list::-webkit-scrollbar { width: 8px; }
+  .panel .list::-webkit-scrollbar-thumb, .side ::-webkit-scrollbar-thumb, .prefs-list::-webkit-scrollbar-thumb {
+    background: rgba(22, 26, 51, .15); border-radius: 4px; }
+  .kind { margin: 12px 8px 4px; font-size: 11.5px; font-weight: 700; letter-spacing: .04em;
+          text-transform: uppercase; color: var(--ink-soft); display: flex; align-items: center; gap: 7px; }
+  .kind i { width: 8px; height: 8px; border-radius: 50%; }
+  .item { display: flex; align-items: center; gap: 8px; padding: 7px 8px 7px 10px; border-radius: 14px;
+          transition: background .15s; }
+  .item:hover { background: rgba(255, 255, 255, .4); }
+  .item .txt { flex: 1; min-width: 0; cursor: pointer; }
+  .item .val { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .item.off .val { color: var(--ink-soft); text-decoration: line-through; text-decoration-color: rgba(22,26,51,.3); }
+  .item .meta { font-size: 12px; color: var(--ink-soft); }
+  .item .switch { height: auto; padding: 0; }
+  .item .switch:hover { background: none; }
+  .panel footer { padding: 10px 14px 14px; display: flex; gap: 8px; }
+  .panel footer .btn { flex: 1; font-size: 13px; }
+  .panel footer .btn.icon { flex: none; }
+  .panel .none { margin: 18px 10px; color: var(--ink-soft); font-size: 13px; text-align: center; }
+  .item .learned { display: inline-block; margin-left: 4px; padding: 0 7px; border-radius: 8px; font-size: 11px;
+                   font-weight: 600; color: var(--accent-a); background: rgba(109, 93, 252, .12); }
+
+  /* question « se souvenir ? » */
+  .ask { margin: 0 12px 6px; padding: 12px 12px 10px; border-radius: 18px;
+         background: linear-gradient(160deg, rgba(109, 93, 252, .16), rgba(232, 72, 154, .10));
+         border: 1px solid rgba(109, 93, 252, .28); animation: pop .4s var(--spring); }
+  .ask p { margin: 0 0 9px; font-size: 13px; line-height: 1.35; }
+  .ask p b { font-weight: 650; }
+  .ask small { display: block; margin: -4px 0 8px; font-size: 11.5px; color: var(--ink-soft); }
+  .ask .btn { width: 100%; height: 32px; margin-top: 5px; font-size: 12.5px; border-radius: 12px; }
+  .ask .btn.primary { font-weight: 600; }
+
+  /* ---------- panneau de gauche : documents du lot + miniatures ---------- */
+  .side { position: fixed; top: 112px; left: 16px; bottom: 80px; width: var(--side-w); z-index: 9;
+          border-radius: 24px; display: flex; flex-direction: column; overflow: hidden;
+          transition: transform .45s var(--spring), opacity .25s; }
+  body:not(.side-open) .side { transform: translateX(-230px); opacity: 0; pointer-events: none; }
+  body.side-open .stage { padding-left: calc(var(--side-w) + 40px); }
+  .side h5 { margin: 14px 16px 6px; font-size: 11.5px; font-weight: 700; letter-spacing: .04em;
+             text-transform: uppercase; color: var(--ink-soft); display: flex; justify-content: space-between; }
+  .docs { max-height: 42%; overflow: auto; padding: 0 8px; flex: none; }
+  .doc { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 12px; cursor: pointer;
+         font-size: 12.5px; }
+  .doc:hover { background: rgba(255, 255, 255, .4); }
+  .doc.cur { background: rgba(109, 93, 252, .16); font-weight: 600; }
+  .doc .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .doc .st { flex: none; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center;
+             font: 700 11px/1 system-ui; color: #fff; background: rgba(22, 26, 51, .14); }
+  .doc .st.done { background: #22c55e; }
+  .doc .st.warn { background: #f59e0b; }
+  .doc .st.error { background: var(--zone); }
+  .doc .st.skip { background: rgba(22, 26, 51, .35); }
+  .side .acts { padding: 6px 10px 2px; display: flex; flex-direction: column; gap: 6px; }
+  .side .acts .btn { height: 30px; font-size: 12px; border-radius: 12px; }
+  .thumbs { flex: 1; overflow: auto; padding: 4px 10px 14px; }
+  .thumb { position: relative; width: 118px; margin: 8px auto 2px; cursor: pointer; border-radius: 5px;
+           background: #fff; box-shadow: 0 6px 16px rgba(34, 28, 92, .18); transition: transform .3s var(--spring); }
+  .thumb:hover { transform: scale(1.04); }
+  .thumb img { display: block; width: 100%; border-radius: 5px; min-height: 40px; }
+  .thumb.cur { outline: 2.5px solid var(--accent-a); outline-offset: 2px; }
+  .thumb .badge { position: absolute; top: -7px; right: -7px; min-width: 20px; height: 20px; padding: 0 6px;
+                  border-radius: 10px; font: 700 11px/20px system-ui; text-align: center; color: #fff;
+                  background: linear-gradient(135deg, var(--accent-a), var(--accent-b)); }
+  .thumb-n { text-align: center; font-size: 11.5px; color: var(--ink-soft); margin-bottom: 6px; }
+
+  /* ---------- préférences ---------- */
+  #prefsModal .card { width: 470px; }
+  .prefs-list { max-height: 62vh; overflow: auto; margin: 0 -6px 14px; padding-right: 4px; }
+  .prefs-list h4 { margin: 14px 6px 4px; font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em;
+                   color: var(--ink-soft); }
+  .prefs-list .note { margin: 0 6px 6px; font-size: 12px; color: var(--ink-soft); }
+  .pref { display: flex; align-items: center; gap: 10px; padding: 7px 6px; border-radius: 12px; }
+  .pref:hover { background: rgba(255, 255, 255, .35); }
+  .pref span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pref small { color: var(--ink-soft); }
+  .pref .btn { height: 28px; font-size: 12px; padding: 0 10px; }
+  .pref.option span { white-space: normal; }
+  .pref.option b { display: block; font-weight: 600; }
+  .pref.option small { display: block; margin-top: 2px; font-size: 12px; line-height: 1.35; overflow-wrap: anywhere; }
+  .pref .switch { height: auto; padding: 0; flex: none; }
+  .pref .switch:hover { background: none; }
+  .addrow { display: flex; gap: 6px; padding: 4px 6px; }
+  .addrow input { margin: 0; height: 32px; border-radius: 11px; flex: 1; }
+  .addrow .btn { height: 32px; font-size: 12.5px; }
+
+  /* ---------- à propos ---------- */
+  #aboutModal .card { width: 520px; max-width: calc(100vw - 32px); }
+  .about-head { display: flex; align-items: center; gap: 16px; margin-bottom: 12px; }
+  .about-head img { width: 64px; height: 64px; filter: drop-shadow(0 8px 16px rgba(109, 93, 252, .35)); }
+  .about-head h2 { margin: 0; font: 700 24px/1.1 "Segoe UI Variable Display", "Segoe UI", sans-serif; }
+  .about-head span { color: var(--ink-soft); font-size: 13px; }
+  .about-body { max-height: 58vh; overflow: auto; margin: 0 -6px 14px; padding: 0 6px; font-size: 13px; user-select: text; }
+  .about-body::-webkit-scrollbar { width: 8px; }
+  .about-body::-webkit-scrollbar-thumb { background: rgba(22, 26, 51, .15); border-radius: 4px; }
+  .about-body h4 { margin: 14px 0 4px; font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em;
+                   color: var(--ink-soft); }
+  .about-body p { margin: 0 0 6px; white-space: normal; color: var(--ink); }
+  .about-body ul { margin: 0 0 6px; padding-left: 18px; }
+  .about-body li { margin: 2px 0; }
+  .about-body kbd { font: 600 11.5px "Segoe UI", sans-serif; padding: 1px 6px; border-radius: 6px;
+                    background: rgba(255, 255, 255, .6); border: 1px solid rgba(22, 26, 51, .12); }
+  .about-body .small { color: var(--ink-soft); font-size: 12px; }
+  .about-body a { color: var(--accent-a); font-weight: 600; text-decoration: none; }
+  .about-body a:hover { text-decoration: underline; }
+
+  /* ---------- barre de titre maison ---------- */
+  .titlebar { position: fixed; top: 0; left: 0; right: 0; height: 44px; z-index: 20;
+              display: flex; align-items: center; padding: 0 8px 0 16px; gap: 10px; }
+  .titlebar .brand { display: flex; align-items: center; gap: 9px; pointer-events: none;
+                     font-weight: 650; letter-spacing: -.01em; }
+  .titlebar .brand img { width: 20px; height: 20px; }
+  .titlebar .file { color: var(--ink-soft); font-weight: 500; overflow: hidden; text-overflow: ellipsis;
+                    white-space: nowrap; pointer-events: none; }
+  .titlebar .spacer { flex: 1; align-self: stretch; }
+  .wctl { display: flex; gap: 6px; padding: 4px; border-radius: 16px; }
+  .wbtn { width: 28px; height: 28px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .6);
+          background: rgba(255, 255, 255, .3); color: var(--ink); display: grid; place-items: center;
+          cursor: pointer; padding: 0;
+          box-shadow: inset 0 1px 0 rgba(255, 255, 255, .85);
+          transition: background .2s, color .2s, transform .3s var(--spring); }
+  .wbtn svg { width: 12px; height: 12px; }
+  .wbtn:hover { background: rgba(255, 255, 255, .65); }
+  .wbtn:active { transform: scale(.88); }
+  .wbtn.close:hover { background: linear-gradient(135deg, #ff5f7e, #e8489a); color: #fff; border-color: rgba(255,255,255,.4); }
+  body.maximized .wbtn .i-max { display: none; }
+  body:not(.maximized) .wbtn .i-restore { display: none; }
+
+  /* poignées de redimensionnement (bords et coins) */
+  .rz { position: fixed; z-index: 50; }
+  .rz.n { top: 0; left: 10px; right: 10px; height: 5px; cursor: ns-resize; }
+  .rz.s { bottom: 0; left: 10px; right: 10px; height: 5px; cursor: ns-resize; }
+  .rz.e { right: 0; top: 10px; bottom: 10px; width: 5px; cursor: ew-resize; }
+  .rz.w { left: 0; top: 10px; bottom: 10px; width: 5px; cursor: ew-resize; }
+  .rz.nw { top: 0; left: 0; width: 10px; height: 10px; cursor: nwse-resize; }
+  .rz.se { bottom: 0; right: 0; width: 10px; height: 10px; cursor: nwse-resize; }
+  .rz.ne { top: 0; right: 0; width: 10px; height: 10px; cursor: nesw-resize; }
+  .rz.sw { bottom: 0; left: 0; width: 10px; height: 10px; cursor: nesw-resize; }
+  body.maximized .rz { display: none; }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div></div>
+
+<div class="titlebar" id="titlebar">
+  <div class="brand"><img src="caviar.png" alt="">Caviar</div>
+  <div class="file" id="fileName"></div>
+  <div class="spacer"></div>
+  <div class="wctl glass">
+    <button class="wbtn" title="À propos de Caviar (F1)" onclick="openAbout()">
+      <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 5.4v3.2"/><circle cx="6" cy="3.4" r=".4" fill="currentColor"/></svg>
+    </button>
+    <button class="wbtn" title="Réduire" onclick="api().win_minimize()">
+      <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2.5 6h7"/></svg>
+    </button>
+    <button class="wbtn" title="Agrandir / Restaurer" onclick="toggleMax()">
+      <svg class="i-max" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2.5" y="2.5" width="7" height="7" rx="1.8"/></svg>
+      <svg class="i-restore" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="4" width="6" height="6" rx="1.5"/><path d="M4.5 2.2h4a1.3 1.3 0 0 1 1.3 1.3v4"/></svg>
+    </button>
+    <button class="wbtn close" title="Fermer" onclick="api().win_close()">
+      <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 3l6 6M9 3l-6 6"/></svg>
+    </button>
+  </div>
+</div>
+<div class="rz n" data-edge="n"></div><div class="rz s" data-edge="s"></div>
+<div class="rz e" data-edge="e"></div><div class="rz w" data-edge="w"></div>
+<div class="rz nw" data-edge="nw"></div><div class="rz ne" data-edge="ne"></div>
+<div class="rz sw" data-edge="sw"></div><div class="rz se" data-edge="se"></div>
+
+<div class="stage hidden" id="stage">
+  <div class="sheet" id="sheet">
+    <img id="pageImg" alt="">
+    <div class="overlay" id="overlay"></div>
+  </div>
+</div>
+
+<div class="empty" id="empty">
+  <div class="card glass">
+    <img src="caviar.png" alt="">
+    <h1>Caviar</h1>
+    <p>Masquez définitivement les informations sensibles de vos PDF.</p>
+    <div class="choices">
+      <button class="btn primary" onclick="openDialog()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M12 4v12M7 9l5-5 5 5"/></svg>
+        Ouvrir des PDF
+      </button>
+      <button class="btn" onclick="openFolder()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        Un dossier
+      </button>
+    </div>
+    <small>ou glissez des fichiers ou un dossier ici · Ctrl+O</small>
+  </div>
+</div>
+
+<div class="bar top glass hidden" id="topbar">
+  <button class="btn icon" title="Ouvrir un ou plusieurs PDF (Ctrl+O)" onclick="openDialog()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>
+  </button>
+  <button class="btn icon" title="Traiter un dossier entier" onclick="openFolder()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+  </button>
+  <div class="sep"></div>
+  <button class="btn icon" title="Page précédente (Page préc.)" onclick="goto(state.page - 1)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+  </button>
+  <span class="label" id="pageLabel">–</span>
+  <button class="btn icon" title="Page suivante (Page suiv.)" onclick="goto(state.page + 1)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+  </button>
+  <div class="sep"></div>
+  <button class="btn icon" title="Zoom arrière (Ctrl −)" onclick="zoomBy(-1)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 12h12"/></svg>
+  </button>
+  <span class="label" id="zoomLabel">100 %</span>
+  <button class="btn icon" title="Zoom avant (Ctrl +)" onclick="zoomBy(1)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 12h12M12 6v12"/></svg>
+  </button>
+  <div class="sep"></div>
+  <div class="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
+    <input id="searchInput" placeholder="Nom, n° de sécu…" spellcheck="false">
+    <button class="btn" onclick="markSearch()" title="Marquer toutes les occurrences">Tout marquer</button>
+  </div>
+  <button class="btn" id="panelBtn" onclick="togglePanel()" title="Détection automatique des données personnelles">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>
+    Auto <span id="autoCount"></span>
+  </button>
+  <div class="sep"></div>
+  <button class="btn primary" id="saveBtn" onclick="save()" title="Enregistrer une copie caviardée (Ctrl+S)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>
+    <span id="saveLabel">Enregistrer caviardé</span>
+  </button>
+</div>
+
+<div class="bar bottom glass hidden" id="bottombar">
+  <span class="status" id="status"></span>
+  <div class="sep"></div>
+  <button class="btn" id="undoBtn" title="Annuler la dernière zone (Ctrl+Z)" onclick="undo()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>
+    Annuler
+  </button>
+  <button class="btn" id="clearBtn" title="Retirer les zones de cette page" onclick="clearPage()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
+    Vider
+  </button>
+  <button class="btn" title="Enregistrer les zones dessinées comme modèle : elles seront réappliquées aux PDF de même mise en page" onclick="saveTemplate()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 8h6M7 12h10M7 16h4"/></svg>
+    Modèle
+  </button>
+  <button class="btn" id="previewBtn" title="Voir le rendu final (P)" onclick="togglePreview()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+    Aperçu
+  </button>
+  <div class="sep"></div>
+  <div class="switch" id="pseudoSwitch" onclick="togglePseudo()"
+       title="Remplace les zones noires par des étiquettes lisibles : [NOM], [85 ans], [ADRESSE]…">
+    <span class="track"></span> Étiquettes
+  </div>
+  <div class="switch" id="rasterSwitch" onclick="toggleRaster()"
+       title="Convertit chaque page en image : plus rien n'est récupérable, mais le texte n'est plus sélectionnable">
+    <span class="track"></span> Sécurité max
+  </div>
+</div>
+
+<aside class="side glass" id="side">
+  <div id="batchBox" class="hidden">
+    <h5><span>Documents</span><span id="batchCount"></span></h5>
+    <div class="docs" id="docList"></div>
+    <div class="acts">
+      <button class="btn" onclick="skipBatch()" title="Ne pas traiter ce document">Passer ce document</button>
+      <button class="btn" onclick="autoRest()" title="Appliquer les propositions et préférences sans revoir chaque document">Tout le reste en automatique</button>
+    </div>
+  </div>
+  <div id="thumbsBox" class="hidden" style="display:flex;flex-direction:column;flex:1;min-height:0">
+    <h5><span>Pages</span></h5>
+    <div class="thumbs" id="thumbs"></div>
+  </div>
+</aside>
+
+<aside class="panel glass" id="panel">
+  <header>
+    <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/></svg>Détection automatique</h3>
+    <p>Propositions encadrées en orange sur la page. Vérifiez-les : la détection peut oublier ou se tromper.</p>
+  </header>
+  <div id="ask"></div>
+  <div class="list" id="groupList"></div>
+  <footer>
+    <button class="btn" onclick="runDetect()" title="Relancer la détection">Relancer</button>
+    <button class="btn" onclick="openPrefs()" title="Options et ce que Caviar a appris de vos choix">Préférences</button>
+    <button class="btn icon" onclick="togglePanel(false)" title="Masquer le panneau">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+    </button>
+  </footer>
+</aside>
+
+<div class="modal hidden" id="prefsModal">
+  <div class="card glass">
+    <h2>Préférences</h2>
+    <p style="color:var(--ink-soft);font-size:13px;margin-bottom:6px">Enregistrées sur cet ordinateur et appliquées à chaque PDF.</p>
+    <div class="prefs-list" id="prefsList"></div>
+    <div class="actions"><button class="btn primary" onclick="$('prefsModal').classList.add('hidden')">Fermer</button></div>
+  </div>
+</div>
+
+<div class="modal hidden" id="aboutModal">
+  <div class="card glass">
+    <div class="about-head">
+      <img src="caviar.png" alt="">
+      <div><h2>Caviar</h2><span id="aboutVersion"></span></div>
+    </div>
+    <div class="about-body">
+      <p>Caviar masque définitivement les informations personnelles des PDF (nom, date de naissance, adresse,
+         n° de sécurité sociale…) avant de les partager ou de les réutiliser.</p>
+      <p>Conçu et développé par <b id="aboutAuthor"></b>.</p>
+
+      <h4>Confidentialité</h4>
+      <ul>
+        <li>Tout se passe sur cet ordinateur : aucun document ni aucune information n'est envoyé sur Internet.</li>
+        <li>La détection automatique fonctionne avec des règles locales, sans intelligence artificielle en ligne.</li>
+        <li>Les préférences ne contiennent jamais de données patient : seulement vos réglages, les valeurs que vous
+            avez choisi de <i>ne pas</i> masquer, vos mots personnels et des empreintes codées des modèles.</li>
+      </ul>
+
+      <h4>Fonctionnement</h4>
+      <ul>
+        <li>Le caviardage est réel : le texte et les images sous les zones sont supprimés du fichier, pas seulement
+            recouverts. Les métadonnées (auteur, titre…) sont effacées.</li>
+        <li>Le PDF d'origine n'est jamais modifié : une copie caviardée est créée.</li>
+        <li>Après l'enregistrement, Caviar relit la copie et signale tout texte resté sous une zone.</li>
+        <li>« Sécurité max » transforme chaque page en image : plus rien n'est récupérable.</li>
+      </ul>
+
+      <h4>Limites</h4>
+      <ul>
+        <li>La détection automatique peut oublier ou se tromper : relisez toujours le document avant de le partager.</li>
+        <li>Les documents scannés (images sans texte) ne sont pas analysés : caviardez-les à la main.</li>
+        <li>L'utilisateur reste responsable du document qu'il diffuse.</li>
+      </ul>
+
+      <h4>Raccourcis</h4>
+      <p><kbd>Ctrl+O</kbd> ouvrir · <kbd>Ctrl+S</kbd> enregistrer · <kbd>Ctrl+Z</kbd> annuler ·
+         <kbd>Ctrl+F</kbd> rechercher · <kbd>Ctrl +/−</kbd> zoom · <kbd>←</kbd> <kbd>→</kbd> pages ·
+         <kbd>P</kbd> aperçu · <kbd>F1</kbd> à propos.<br>
+         Clic-glisser sur la page pour dessiner une zone, clic droit sur une zone pour la retirer.</p>
+
+      <h4>Composants</h4>
+      <p class="small" id="aboutTech"></p>
+      <p class="small">Caviar utilise PyMuPDF / MuPDF (Artifex, licence AGPL v3), pywebview (licence BSD) et
+         Microsoft Edge WebView2.</p>
+      <p class="small">Préférences : <span id="aboutPrefs"></span></p>
+    </div>
+    <div class="actions"><button class="btn primary" onclick="$('aboutModal').classList.add('hidden')">Fermer</button></div>
+  </div>
+</div>
+
+<div class="modal hidden" id="progressModal">
+  <div class="card glass">
+    <h2>Traitement automatique</h2>
+    <p id="progressText">Préparation…</p>
+    <div class="progress"><i id="progressBar"></i></div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<div class="modal hidden" id="modal">
+  <div class="card glass">
+    <h2 id="modalTitle"></h2>
+    <p id="modalText"></p>
+    <input id="modalInput" class="hidden" spellcheck="false">
+    <div class="actions">
+      <button class="btn" id="modalCancel">Annuler</button>
+      <button class="btn primary" id="modalOk">OK</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const ZOOMS = [0.5, 0.67, 0.75, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3];
+const MANUAL_TAG = '[MASQUÉ]';
+const state = { doc: null, page: 0, zoom: 1, zones: {}, history: [], groups: [], preview: false, raster: false,
+                template: null, batch: null,
+                prefs: { kinds: {}, ignore: [], words: [], templates: [],
+                         options: { anonymous_name: true, pseudo: false, open_after: false, output_dir: '' } } };
+const $ = id => document.getElementById(id);
+const api = () => window.pywebview.api;
+const baseName = p => p.split(/[\\/]/).pop();
+let renderToken = 0, nextId = 1, docToken = 0;
+
+window.addEventListener('pywebviewready', async () => {
+  state.prefs = await api().get_prefs();
+  renderPseudo();
+  route(await api().initial());
+});
+
+/* ---------- ouverture ---------- */
+async function route(r) {
+  if (!r) return;
+  if (r.error) return toast(r.error, 'err');
+  if (r.batch) return startBatch(r.batch);
+  state.batch = null;
+  await handleOpen(r);
+}
+async function openDialog() {
+  if (!await confirmLoss()) return;
+  route(await api().open_dialog());
+}
+async function openFolder() {
+  if (!await confirmLoss()) return;
+  route(await api().open_folder_dialog());
+}
+async function onDropped(paths) {
+  document.body.classList.remove('dragging');
+  if (!paths.length) return toast('Aucun PDF dans ce qui a été déposé.', 'err');
+  if (!await confirmLoss()) return;
+  if (paths.length > 1) return startBatch(paths);
+  state.batch = null;
+  await handleOpen(await api().open_path(paths[0]));
+}
+async function handleOpen(r) {
+  if (!r) return false;
+  if (r.needs_pass) {
+    if (r.error) toast(r.error, 'err');
+    const pwd = await dialog('Document protégé', 'Saisissez le mot de passe du PDF.', { input: 'password' });
+    if (pwd == null) return false;
+    return handleOpen(await api().unlock(pwd));
+  }
+  if (r.error) { toast(r.error, 'err'); return false; }
+  docToken++;
+  Object.assign(state, { doc: r, page: 0, zones: {}, history: [], groups: [], template: null });
+  document.title = 'Caviar – ' + r.name;
+  updateTitle();
+  $('empty').classList.add('hidden');
+  ['stage', 'topbar', 'bottombar'].forEach(id => $(id).classList.remove('hidden'));
+  renderSide();
+  buildThumbs();
+  fitWidth();
+  render();
+  await runDetect();
+  return true;
+}
+function updateTitle() {
+  const b = state.batch;
+  $('fileName').textContent = '— ' + state.doc.name + (b ? `  (${b.index + 1} / ${b.files.length})` : '');
+  $('saveLabel').textContent = b ? 'Enregistrer et suivant' : 'Enregistrer caviardé';
+}
+async function confirmLoss() {
+  if (!countZones()) return true;
+  if (state.batch && ['done', 'warn'].includes(state.batch.files[state.batch.index]?.status)) return true;
+  return await dialog('Zones non enregistrées', 'Les zones marquées seront perdues. Continuer ?') != null;
+}
+
+/* ---------- traitement par lot ---------- */
+async function startBatch(paths) {
+  const outDir = await api().batch_dir(paths[0]);
+  state.batch = { files: paths.map(p => ({ path: p, name: baseName(p), status: 'todo' })), index: -1, outDir };
+  toast(`${paths.length} PDF à traiter. Les copies seront enregistrées dans : ${outDir}`, 'ok', 7000);
+  openBatchItem(0, true);
+}
+async function openBatchItem(i, force = false) {
+  const b = state.batch;
+  if (!force && i !== b.index && !await confirmLoss()) return;
+  b.index = i;
+  renderSide();
+  const ok = await handleOpen(await api().open_path(b.files[i].path));
+  if (!ok) {
+    b.files[i].status = 'error';
+    renderSide();
+    nextBatch();
+  }
+}
+function nextBatch() {
+  const b = state.batch, n = b.files.length;
+  for (let k = 1; k <= n; k++) {
+    const i = (b.index + k) % n;
+    if (b.files[i].status === 'todo') return openBatchItem(i, true);
+  }
+  finishBatch();
+}
+function skipBatch() {
+  state.batch.files[state.batch.index].status = 'skip';
+  nextBatch();
+}
+async function autoRest() {
+  const b = state.batch;
+  const todo = b.files.filter(f => f.status === 'todo');
+  if (!todo.length) return finishBatch();
+  const current = b.files[b.index].status === 'todo';
+  const ok = await dialog('Tout le reste en automatique',
+    `${todo.length} PDF seront caviardés sans être revus : seules les propositions activées et vos préférences ` +
+    `(mots, modèles, catégories) seront appliquées.` +
+    (current ? '\n\nLe document affiché en fait partie : vos modifications manuelles dessus ne seront pas reprises. ' +
+               'Enregistrez-le d\'abord pour les garder.' : ''), { ok: 'Lancer' });
+  if (ok == null) return;
+  batchProgress(0, todo.length);
+  $('progressModal').classList.remove('hidden');
+  const results = await api().batch_auto(todo.map(f => f.path), state.raster, state.prefs.options.pseudo, b.outDir);
+  $('progressModal').classList.add('hidden');
+  results.forEach((r, k) => {
+    const f = todo[k];
+    f.status = r.error ? 'error' : (r.leaks.length || !r.has_text) ? 'warn' : 'done';
+    f.out = r.name; f.error = r.error;
+  });
+  renderSide();
+  finishBatch();
+}
+function batchProgress(i, n) {
+  $('progressText').textContent = i < n ? `Document ${i + 1} sur ${n}…` : 'Terminé.';
+  $('progressBar').style.width = (n ? i / n * 100 : 100) + '%';
+}
+async function finishBatch() {
+  const b = state.batch, count = s => b.files.filter(f => f.status === s).length;
+  const lines = [`${count('done')} enregistré(s) et vérifié(s)`];
+  if (count('warn')) lines.push(`${count('warn')} à vérifier (texte restant ou document sans texte)`);
+  if (count('skip')) lines.push(`${count('skip')} passé(s)`);
+  if (count('error')) lines.push(`${count('error')} en erreur : ` +
+                                  b.files.filter(f => f.status === 'error').map(f => f.name).join(', '));
+  renderSide();
+  const open = await dialog('Lot terminé', lines.join('\n') + `\n\nDossier : ${b.outDir}`,
+                            { ok: 'Ouvrir le dossier', cancel: 'Fermer' });
+  if (open) api().open_folder(b.outDir);
+}
+
+/* ---------- panneau de gauche ---------- */
+function renderSide() {
+  const b = state.batch, many = state.doc && state.doc.pages.length > 1;
+  document.body.classList.toggle('side-open', !!(state.doc && (b || many)));
+  $('batchBox').classList.toggle('hidden', !b);
+  $('thumbsBox').classList.toggle('hidden', !many);
+  if (!b) return;
+  const done = b.files.filter(f => f.status !== 'todo').length;
+  $('batchCount').textContent = `${done}/${b.files.length}`;
+  const list = $('docList');
+  list.innerHTML = '';
+  const marks = { todo: '', done: '✓', warn: '!', error: '×', skip: '–' };
+  b.files.forEach((f, i) => {
+    const d = document.createElement('div');
+    d.className = 'doc' + (i === b.index ? ' cur' : '');
+    d.title = f.error ? `${f.name} : ${f.error}` : f.out ? `${f.name} → ${f.out}` : f.name;
+    d.innerHTML = `<span class="st ${f.status}">${marks[f.status]}</span><span class="nm"></span>`;
+    d.querySelector('.nm').textContent = f.name;
+    d.onclick = () => i !== b.index && openBatchItem(i);
+    list.appendChild(d);
+  });
+  list.querySelector('.cur')?.scrollIntoView({ block: 'nearest' });
+}
+async function buildThumbs() {
+  const box = $('thumbs'), token = docToken;
+  box.innerHTML = '';
+  if (state.doc.pages.length < 2) return;
+  const imgs = state.doc.pages.map((p, i) => {
+    const t = document.createElement('div');
+    t.className = 'thumb';
+    t.dataset.page = i;
+    t.innerHTML = '<img alt="">';
+    t.onclick = () => goto(i);
+    const n = document.createElement('div');
+    n.className = 'thumb-n';
+    n.textContent = i + 1;
+    box.append(t, n);
+    return t.firstChild;
+  });
+  updateThumbs();
+  for (let i = 0; i < imgs.length; i++) {      // une à une, pour ne pas bloquer l'affichage principal
+    const src = await api().render(i, 0.2);
+    if (token !== docToken) return;
+    if (src) imgs[i].src = src;
+  }
+}
+function updateThumbs() {
+  document.querySelectorAll('.thumb').forEach(t => {
+    const p = +t.dataset.page, n = (state.zones[p] || []).length;
+    t.classList.toggle('cur', p === state.page);
+    let badge = t.querySelector('.badge');
+    if (n && !badge) { badge = document.createElement('span'); badge.className = 'badge'; t.appendChild(badge); }
+    if (badge) n ? badge.textContent = n : badge.remove();
+  });
+  document.querySelector('.thumb.cur')?.scrollIntoView({ block: 'nearest' });
+}
+
+/* ---------- affichage ---------- */
+function fitWidth() {
+  const p = state.doc.pages[state.page];
+  const panel = document.body.classList.contains('panel-open') ? 340 : 0;
+  const side = document.body.classList.contains('side-open') ? 224 : 0;
+  const fit = (window.innerWidth - 80 - panel - side) / p.w;
+  state.zoom = ZOOMS.reduce((best, z) => z <= Math.min(fit, 1.5) ? z : best, ZOOMS[0]);
+}
+function goto(n) {
+  if (!state.doc || n < 0 || n >= state.doc.pages.length) return;
+  state.page = n;
+  render();
+  $('stage').scrollTo(0, 0);
+}
+function zoomBy(step) {
+  const i = ZOOMS.indexOf(state.zoom) + step;
+  if (i >= 0 && i < ZOOMS.length) { state.zoom = ZOOMS[i]; render(); }
+}
+async function render() {
+  if (!state.doc) return;
+  const p = state.doc.pages[state.page], z = state.zoom;
+  const sheet = $('sheet');
+  sheet.style.width = p.w * z + 'px';
+  sheet.style.height = p.h * z + 'px';
+  $('pageLabel').textContent = `${state.page + 1} / ${state.doc.pages.length}`;
+  $('zoomLabel').textContent = Math.round(z * 100) + ' %';
+  drawZones();
+  const token = ++renderToken;
+  sheet.style.opacity = .55;
+  const src = await api().render(state.page, z * (window.devicePixelRatio || 1));
+  if (token !== renderToken) return;
+  if (src) $('pageImg').src = src;
+  sheet.style.opacity = 1;
+}
+function drawZones() {
+  const ov = $('overlay'), z = state.zoom;
+  ov.innerHTML = '';
+  for (const r of state.zones[state.page] || []) {
+    const d = document.createElement('div');
+    d.className = r.group != null ? 'zone auto' : 'zone';
+    d.dataset.group = r.group ?? '';
+    const h = (r.y1 - r.y0) * z, w = (r.x1 - r.x0) * z, tag = r.tag || MANUAL_TAG;
+    Object.assign(d.style, { left: r.x0 * z + 'px', top: r.y0 * z + 'px', width: w + 'px', height: h + 'px' });
+    // même règle que dans le PDF : 62 % de la hauteur, 10 pt maxi, réduit pour tenir en largeur
+    const size = Math.min(h * .62, 10 * z, (w - 2) / (tag.length * .58));
+    d.innerHTML = `<span class="tag" style="font-size:${size}px"></span>
+      <button class="rep" title="Répéter cette zone sur toutes les pages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16V5a2 2 0 0 1 2-2h11"/></svg></button>
+      <button class="x" title="Retirer">×</button>`;
+    d.querySelector('.tag').textContent = tag;
+    d.querySelector('.x').onclick = e => { e.stopPropagation(); removeZone(state.page, r.id); };
+    d.querySelector('.rep').onclick = e => { e.stopPropagation(); repeatZone(r); };
+    if (state.doc.pages.length < 2) d.querySelector('.rep').remove();
+    d.oncontextmenu = e => { e.preventDefault(); removeZone(state.page, r.id); };
+    d.onpointerdown = e => e.stopPropagation();
+    ov.appendChild(d);
+  }
+  updateStatus();
+  updateThumbs();
+}
+function updateStatus() {
+  const total = countZones(), here = (state.zones[state.page] || []).length;
+  $('status').innerHTML = `<b>${total}</b> zone${total > 1 ? 's' : ''} · <b>${here}</b> sur cette page`;
+  $('undoBtn').disabled = !state.history.length;
+  $('clearBtn').disabled = !here;
+}
+const countZones = () => Object.values(state.zones).reduce((n, a) => n + a.length, 0);
+
+/* ---------- zones ---------- */
+function addZone(page, x0, y0, x1, y1, extra = {}) {
+  const r = { id: nextId++, x0: Math.min(x0, x1), y0: Math.min(y0, y1), x1: Math.max(x0, x1), y1: Math.max(y0, y1), ...extra };
+  (state.zones[page] ||= []).push(r);
+  state.history.push({ page, id: r.id });
+  return r;
+}
+function removeZone(page, id) {
+  state.zones[page] = state.zones[page].filter(r => r.id !== id);
+  state.history = state.history.filter(h => h.id !== id);
+  syncGroups();
+  drawZones();
+}
+function undo() {
+  const h = state.history.pop();
+  if (!h) return;
+  state.zones[h.page] = state.zones[h.page].filter(r => r.id !== h.id);
+  h.page === state.page ? drawZones() : goto(h.page);
+}
+function clearPage() {
+  state.history = state.history.filter(h => h.page !== state.page);
+  state.zones[state.page] = [];
+  syncGroups();
+  drawZones();
+}
+function repeatZone(r) {
+  // mêmes coordonnées sur toutes les autres pages de même format (en-têtes, pieds de page…)
+  const src = state.doc.pages[state.page], key = r.rep || 'rep' + nextId++;
+  r.rep = key;
+  let n = 0;
+  state.doc.pages.forEach((p, i) => {
+    if (i === state.page || Math.abs(p.w - src.w) > 2 || Math.abs(p.h - src.h) > 2) return;
+    if ((state.zones[i] || []).some(z => z.rep === key)) return;
+    addZone(i, r.x0, r.y0, r.x1, r.y1, { rep: key, tag: r.tag });
+    n++;
+  });
+  drawZones();
+  toast(n ? `Zone répétée sur ${n} autre${n > 1 ? 's' : ''} page${n > 1 ? 's' : ''}.` : 'Aucune autre page de même format.', n ? 'ok' : 'warn');
+}
+
+/* ---------- modèles de rapport ---------- */
+async function saveTemplate() {
+  // zones dessinées à la main + zones déjà venues d'un modèle ; une zone répétée = « toutes les pages »
+  const modelGroups = new Set(state.groups.filter(g => g.kind === 'modele').map(g => g.id));
+  const zones = [], seen = new Set();
+  for (const [p, rs] of Object.entries(state.zones))
+    for (const r of rs) {
+      if (r.search || (r.group != null && !modelGroups.has(r.group))) continue;
+      if (r.rep) { if (seen.has(r.rep)) continue; seen.add(r.rep); }
+      zones.push({ page: +p, r: [r.x0, r.y0, r.x1, r.y1], all: !!r.rep });
+    }
+  if (!zones.length)
+    return toast('Dessinez d\'abord à la main les zones à réappliquer (par ex. l\'emplacement du nom).', 'warn', 6000);
+  const name = await dialog('Enregistrer comme modèle',
+    `Les ${zones.length} zone${zones.length > 1 ? 's' : ''} dessinée${zones.length > 1 ? 's' : ''} à la main seront ` +
+    `réappliquées automatiquement aux PDF qui ont la même mise en page.\n\nNom du modèle :`,
+    { input: 'text', value: state.template || '' });
+  if (!name || !name.trim()) return;
+  state.prefs = await api().save_template(name.trim(), zones);
+  state.template = name.trim();
+  toast(`Modèle « ${name.trim()} » enregistré.`, 'ok');
+}
+
+/* ---------- détection automatique ---------- */
+const KIND_COLORS = { nom: '#6d5dfc', nom_possible: '#a78bfa', naissance: '#e8489a', adresse: '#0ea5e9', nir: '#f59e0b',
+                      id: '#f97316', tel: '#10b981', email: '#14b8a6', praticien: '#94a3b8',
+                      perso: '#d946ef', modele: '#8b5cf6', image: '#64748b' };
+const KIND_LABELS = { nom: 'Nom', nom_possible: 'Nom possible', naissance: 'Date de naissance', adresse: 'Adresse',
+                      nir: 'N° de sécurité sociale', id: 'Identifiant', tel: 'Téléphone', email: 'E-mail',
+                      praticien: 'Médecin', image: 'Image' };
+async function runDetect() {
+  if (!state.doc) return;
+  const token = docToken;
+  for (const p in state.zones) state.zones[p] = state.zones[p].filter(r => r.group == null);
+  const res = await api().detect();
+  if (token !== docToken) return;
+  hideAsk();
+  state.groups = res.groups.map((g, i) => ({ ...g, id: i, on: false }));
+  res.groups.forEach((g, i) => g.on && setGroup(i, true));
+  state.template = res.template;
+  drawZones();
+  renderPanel();
+  const on = state.groups.filter(g => g.on && g.kind !== 'modele').length;
+  if (res.template) toast(`Modèle « ${res.template} » reconnu : ses zones ont été appliquées.`, 'ok', 5000);
+  if (!res.has_text)
+    toast('Aucun texte dans ce PDF (document scanné ?) : détection impossible, caviardez à la main.', 'warn', 7000);
+  else if (on) {
+    togglePanel(true);
+    fitWidth();
+    render();
+    toast(`${on} donnée${on > 1 ? 's' : ''} personnelle${on > 1 ? 's' : ''} détectée${on > 1 ? 's' : ''} et pré-caviardée${on > 1 ? 's' : ''}. Vérifiez-les.`, 'warn', 6000);
+  } else toast('Aucune donnée personnelle détectée automatiquement.', 'ok');
+}
+function setGroup(gid, on) {
+  const g = state.groups[gid];
+  for (const p in state.zones) state.zones[p] = state.zones[p].filter(r => r.group !== gid);
+  if (on) for (const h of g.hits) {
+    const [x0, y0, x1, y1] = h.r;
+    (state.zones[h.page] ||= []).push({ id: nextId++, group: gid, tag: g.tag, x0: Math.min(x0, x1), y0: Math.min(y0, y1),
+                                        x1: Math.max(x0, x1), y1: Math.max(y0, y1) });
+  }
+  g.on = on;
+}
+function toggleGroup(gid) {
+  const g = state.groups[gid];
+  setGroup(gid, !g.on);
+  drawZones();
+  renderPanel();
+  maybeAsk(g);
+}
+function syncGroups() {   // un groupe dont toutes les zones ont été retirées repasse à « off »
+  const alive = new Set(Object.values(state.zones).flat().map(r => r.group));
+  for (const g of state.groups) if (g.on && !alive.has(g.id)) g.on = false;
+  renderPanel();
+}
+function jumpTo(gid) {
+  const g = state.groups[gid];
+  if (!g.hits.length) return;
+  const page = g.hits[0].page;
+  if (page !== state.page) goto(page);
+  if (!g.on) return;
+  requestAnimationFrame(() => {
+    const el = $('overlay').querySelector(`.zone[data-group="${gid}"]`);
+    if (!el) return;
+    el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    $('overlay').querySelectorAll(`.zone[data-group="${gid}"]`).forEach(z => {
+      z.classList.remove('flash'); void z.offsetWidth; z.classList.add('flash');
+    });
+  });
+}
+function renderPanel() {
+  const list = $('groupList');
+  list.innerHTML = '';
+  const on = state.groups.filter(g => g.on).length;
+  $('autoCount').textContent = state.groups.length ? `${on}/${state.groups.length}` : '';
+  if (!state.groups.length) {
+    list.innerHTML = '<div class="none">Rien de détecté. Utilisez la recherche ou dessinez les zones.</div>';
+    return;
+  }
+  const learnedText = { kind: 'Catégorie réglée dans vos préférences', value: 'Valeur ignorée dans vos préférences',
+                        word: 'Mot de votre liste « toujours caviarder »', template: 'Zones de votre modèle de rapport' };
+  let kind = null;
+  for (const g of state.groups) {
+    if (g.kind !== kind) {
+      kind = g.kind;
+      const h = document.createElement('div');
+      h.className = 'kind';
+      h.innerHTML = `<i style="background:${KIND_COLORS[kind] || '#888'}"></i>`;
+      h.append(g.label);
+      list.appendChild(h);
+    }
+    const pages = [...new Set(g.hits.map(h => h.page + 1))];
+    const item = document.createElement('div');
+    item.className = 'item' + (g.on ? '' : ' off');
+    item.innerHTML = `<div class="txt" title="Aller à la première occurrence"><div class="val"></div>
+      <div class="meta">${g.hits.length}× · p. ${pages.slice(0, 6).join(', ')}${pages.length > 6 ? '…' : ''}</div></div>
+      <div class="switch${g.on ? ' on' : ''}" title="Caviarder / ne pas caviarder"><span class="track"></span></div>`;
+    item.querySelector('.val').textContent = g.value;
+    if (g.learned) item.querySelector('.meta').insertAdjacentHTML('beforeend',
+      `<span class="learned" title="${learnedText[g.learned]}">${g.learned === 'template' ? 'modèle' : 'appris'}</span>`);
+    item.querySelector('.txt').onclick = () => jumpTo(g.id);
+    item.querySelector('.switch').onclick = () => toggleGroup(g.id);
+    list.appendChild(item);
+  }
+}
+function togglePanel(force) {
+  const open = force ?? !document.body.classList.contains('panel-open');
+  document.body.classList.toggle('panel-open', open);
+  $('panelBtn').classList.toggle('on', open);
+}
+
+/* ---------- apprentissage des préférences ---------- */
+const askedNo = new Set();   // « Non merci » : ne plus reposer la question pendant la session
+const isIgnored = g => state.prefs.ignore.some(i => i.kind === g.kind && i.value === g.value);
+async function savePrefs() { state.prefs = await api().save_prefs(state.prefs); }
+
+function applyKind(kind, on) {   // applique un choix de catégorie au document ouvert
+  for (const g of state.groups)
+    if (g.kind === kind && !isIgnored(g)) { setGroup(g.id, on); g.learned = 'kind'; }
+  drawZones();
+  renderPanel();
+}
+function maybeAsk(g) {
+  if (g.kind === 'perso' || g.kind === 'modele') return hideAsk();
+  const label = g.label.toLowerCase();
+  if (!g.on) {
+    if (g.learned || !g.def || askedNo.has('off:' + g.kind)) return hideAsk();
+    showAsk(`Vous avez décoché <b></b>. Pour les prochains PDF :`, g.value, [
+      { text: `Ne plus caviarder : ${label}`, primary: true, run: () => {
+          state.prefs.kinds[g.kind] = false; savePrefs(); applyKind(g.kind, false);
+          toast(`Catégorie « ${g.label} » : plus caviardée automatiquement.`); } },
+      { text: 'Ignorer seulement cette valeur', run: () => {
+          state.prefs.ignore.push({ kind: g.kind, value: g.value }); savePrefs();
+          g.learned = 'value'; renderPanel();
+          toast(`« ${g.value} » ne sera plus caviardé automatiquement.`); } },
+      { text: 'Non merci', run: () => askedNo.add('off:' + g.kind) },
+    ]);
+  } else if (isIgnored(g)) {
+    showAsk(`Vous aviez demandé d'ignorer <b></b>. Le caviarder de nouveau automatiquement ?`, g.value, [
+      { text: 'Oui, à nouveau', primary: true, run: () => {
+          state.prefs.ignore = state.prefs.ignore.filter(i => !(i.kind === g.kind && i.value === g.value));
+          savePrefs(); g.learned = null; renderPanel(); } },
+      { text: 'Non, juste pour ce PDF', run: () => {} },
+    ]);
+  } else if (state.prefs.kinds[g.kind] === false || (!g.def && !(g.kind in state.prefs.kinds))) {
+    if (askedNo.has('on:' + g.kind)) return hideAsk();
+    showAsk(`Toujours caviarder automatiquement : <b></b> ?`, label, [
+      { text: 'Oui, toujours', primary: true, run: () => {
+          if (g.def) delete state.prefs.kinds[g.kind]; else state.prefs.kinds[g.kind] = true;
+          savePrefs(); applyKind(g.kind, true);
+          toast(`Catégorie « ${g.label} » : caviardée automatiquement.`); } },
+      { text: 'Non, juste pour ce PDF', run: () => askedNo.add('on:' + g.kind) },
+    ]);
+  } else hideAsk();
+}
+function showAsk(html, boldText, actions, note) {
+  const box = $('ask');
+  box.innerHTML = `<div class="ask"><p>${html}</p>${note ? '<small></small>' : ''}</div>`;
+  box.querySelector('b').textContent = boldText;
+  if (note) box.querySelector('small').textContent = note;
+  for (const a of actions) {
+    const b = document.createElement('button');
+    b.className = 'btn' + (a.primary ? ' primary' : '');
+    b.textContent = a.text;
+    b.onclick = () => { a.run(); hideAsk(); };
+    box.firstChild.appendChild(b);
+  }
+}
+function hideAsk() { $('ask').innerHTML = ''; }
+
+/* ---------- préférences ---------- */
+const OPTIONS = [
+  { key: 'anonymous_name', label: 'Nom de fichier anonyme',
+    help: 'La copie caviardée reçoit un nom aléatoire (ex. caviarde_20261030_K7F3QX.pdf) au lieu du nom ' +
+          'd\'origine, qui contient souvent le nom du patient.' },
+  { key: 'pseudo', label: 'Étiquettes au lieu de zones noires',
+    help: 'Écrit [NOM], [85 ans], [ADRESSE]… à la place des données : le document reste lisible ' +
+          '(étude, formation, demande d\'avis).' },
+  { key: 'open_after', label: 'Ouvrir le dossier après l\'enregistrement',
+    help: 'Affiche le fichier caviardé dans l\'Explorateur Windows.' },
+];
+function openPrefs() {
+  const list = $('prefsList'), p = state.prefs;
+  list.innerHTML = '<h4>Options</h4>';
+  for (const o of OPTIONS) {
+    const d = prefRow(o.label, o.help);
+    const sw = document.createElement('div');
+    sw.className = 'switch' + (p.options[o.key] ? ' on' : '');
+    sw.innerHTML = '<span class="track"></span>';
+    sw.onclick = async () => { p.options[o.key] = !p.options[o.key]; await savePrefs(); renderPseudo(); openPrefs(); };
+    d.appendChild(sw);
+  }
+  const dir = prefRow('Dossier d\'enregistrement', p.options.output_dir ||
+                      'Même dossier que l\'original (traitement par lot : sous-dossier « Caviardés »)');
+  dir.insertAdjacentHTML('beforeend', '<button class="btn">Choisir…</button>' +
+                         (p.options.output_dir ? '<button class="btn">Par défaut</button>' : ''));
+  const [choose, reset] = dir.querySelectorAll('.btn');
+  choose.onclick = async () => { const f = await api().choose_folder(); if (f) { p.options.output_dir = f; await savePrefs(); openPrefs(); } };
+  if (reset) reset.onclick = async () => { p.options.output_dir = ''; await savePrefs(); openPrefs(); };
+
+  list.insertAdjacentHTML('beforeend', '<h4>Mots toujours caviardés</h4><p class="note">Résidences, EHPAD, communes, ' +
+    'établissements… qui permettent de retrouver le patient. N\'y mettez pas de nom de patient : la liste est ' +
+    'enregistrée sur cet ordinateur.</p>');
+  const add = document.createElement('div');
+  add.className = 'addrow';
+  add.innerHTML = '<input placeholder="Ex. Domitys, Les Tilleuls…" spellcheck="false"><button class="btn">Ajouter</button>';
+  const input = add.querySelector('input');
+  const addWord = async () => {
+    const w = input.value.trim();
+    if (w && !p.words.includes(w)) { p.words.push(w); await savePrefs(); openPrefs(); $('prefsList').querySelector('.addrow input').focus(); }
+  };
+  add.querySelector('.btn').onclick = addWord;
+  input.onkeydown = e => { if (e.key === 'Enter') addWord(); };
+  list.appendChild(add);
+  for (const w of p.words) forgetRow(w, 'mot', () => { p.words = p.words.filter(x => x !== w); });
+
+  if (p.templates.length) {
+    list.insertAdjacentHTML('beforeend', '<h4>Modèles de rapport</h4>');
+    for (const t of p.templates)
+      forgetRow(t.name, `${t.zones.length} zone${t.zones.length > 1 ? 's' : ''}`,
+                () => { p.templates = p.templates.filter(x => x !== t); });
+  }
+  const kinds = Object.entries(p.kinds);
+  if (kinds.length) {
+    list.insertAdjacentHTML('beforeend', '<h4>Catégories</h4>');
+    for (const [k, on] of kinds)
+      forgetRow(KIND_LABELS[k] || k, on ? 'toujours caviardé' : 'jamais caviardé', () => delete p.kinds[k]);
+  }
+  if (p.ignore.length) {
+    list.insertAdjacentHTML('beforeend', '<h4>Valeurs ignorées</h4>');
+    for (const i of p.ignore)
+      forgetRow(i.value, KIND_LABELS[i.kind] || i.kind, () => { p.ignore = p.ignore.filter(x => x !== i); });
+  }
+  if (!kinds.length && !p.ignore.length)
+    list.insertAdjacentHTML('beforeend', '<h4>Détection</h4><p class="note">Rien d\'appris pour l\'instant. Quand vous ' +
+      'décochez une détection, Caviar vous propose de s\'en souvenir pour les prochains PDF.</p>');
+  $('prefsModal').classList.remove('hidden');
+}
+function prefRow(title, help) {
+  const d = document.createElement('div');
+  d.className = 'pref option';
+  d.innerHTML = '<span><b></b><small></small></span>';
+  d.querySelector('b').textContent = title;
+  d.querySelector('small').textContent = help;
+  $('prefsList').appendChild(d);
+  return d;
+}
+function forgetRow(main, sub, forget) {
+  const d = document.createElement('div');
+  d.className = 'pref';
+  d.innerHTML = '<span></span><button class="btn">Oublier</button>';
+  d.firstChild.textContent = main;
+  const s = document.createElement('small');
+  s.textContent = '  ' + sub;
+  d.firstChild.appendChild(s);
+  d.lastChild.onclick = async () => { forget(); await savePrefs(); openPrefs(); };
+  $('prefsList').appendChild(d);
+}
+function togglePreview() {
+  state.preview = !state.preview;
+  $('sheet').classList.toggle('preview', state.preview);
+  $('previewBtn').classList.toggle('on', state.preview);
+}
+function toggleRaster() {
+  state.raster = !state.raster;
+  $('rasterSwitch').classList.toggle('on', state.raster);
+}
+async function togglePseudo() {
+  state.prefs.options.pseudo = !state.prefs.options.pseudo;
+  renderPseudo();
+  await savePrefs();
+}
+function renderPseudo() {
+  $('pseudoSwitch').classList.toggle('on', !!state.prefs.options.pseudo);
+  $('sheet').classList.toggle('pseudo', !!state.prefs.options.pseudo);
+}
+
+/* dessin à la souris */
+let draft = null;
+$('overlay').addEventListener('pointerdown', e => {
+  if (e.button !== 0) return;
+  const box = $('overlay').getBoundingClientRect();
+  draft = { sx: e.clientX - box.left, sy: e.clientY - box.top, el: document.createElement('div') };
+  draft.el.className = 'zone draft';
+  $('overlay').appendChild(draft.el);
+  $('overlay').setPointerCapture(e.pointerId);
+});
+$('overlay').addEventListener('pointermove', e => {
+  if (!draft) return;
+  const box = $('overlay').getBoundingClientRect();
+  const x = Math.max(0, Math.min(e.clientX - box.left, box.width));
+  const y = Math.max(0, Math.min(e.clientY - box.top, box.height));
+  draft.x = x; draft.y = y;
+  Object.assign(draft.el.style, { left: Math.min(x, draft.sx) + 'px', top: Math.min(y, draft.sy) + 'px',
+                                  width: Math.abs(x - draft.sx) + 'px', height: Math.abs(y - draft.sy) + 'px' });
+});
+$('overlay').addEventListener('pointerup', () => {
+  if (!draft) return;
+  const d = draft; draft = null;
+  d.el.remove();
+  if (d.x == null || Math.abs(d.x - d.sx) < 3 || Math.abs(d.y - d.sy) < 3) return;
+  const z = state.zoom;
+  addZone(state.page, d.sx / z, d.sy / z, d.x / z, d.y / z);
+  drawZones();
+});
+
+/* ---------- recherche & enregistrement ---------- */
+async function markSearch() {
+  const term = $('searchInput').value.trim();
+  if (!state.doc || !term) return;
+  const found = await api().search(term);
+  let n = 0;
+  for (const [page, rects] of Object.entries(found))
+    for (const [x0, y0, x1, y1] of rects) { addZone(+page, x0, y0, x1, y1, { search: true }); n++; }
+  drawZones();
+  toast(n ? `« ${term} » : ${n} occurrence${n > 1 ? 's' : ''} marquée${n > 1 ? 's' : ''}.`
+          : `« ${term} » introuvable (document scanné ?).`, n ? 'ok' : 'warn');
+  if (n && !state.prefs.words.some(w => w.toLowerCase() === term.toLowerCase())) {
+    togglePanel(true);
+    showAsk('Toujours caviarder <b></b> dans les prochains PDF ?', term, [
+      { text: 'Oui, toujours', primary: true, run: async () => {
+          state.prefs.words.push(term); await savePrefs();
+          toast(`« ${term} » sera caviardé automatiquement dans les prochains PDF.`); } },
+      { text: 'Non, juste ici', run: () => {} },
+    ], 'Pour un lieu, une résidence, un établissement… Pas pour un nom de patient : il serait mémorisé sur cet ordinateur.');
+  }
+}
+function zonesForSave() {
+  const zones = {};
+  for (const [p, rs] of Object.entries(state.zones))
+    if (rs.length) zones[p] = rs.map(r => [r.x0, r.y0, r.x1, r.y1, r.tag || MANUAL_TAG]);
+  return zones;
+}
+async function save() {
+  if (!state.doc) return;
+  if (!countZones() &&
+      await dialog('Aucune zone', 'Enregistrer quand même une copie nettoyée (métadonnées retirées) ?') == null) return;
+  const b = state.batch;
+  const r = b ? await api().save_to(zonesForSave(), state.raster, state.prefs.options.pseudo, b.outDir)
+              : await api().save(zonesForSave(), state.raster, state.prefs.options.pseudo);
+  if (r.cancelled) return;
+  if (r.error) return toast(r.error, 'err');
+  const open = { label: 'Ouvrir le dossier', run: () => api().open_folder(r.path) };
+  if (r.leaks.length)
+    toast(`Enregistré, mais du texte subsiste : ${r.leaks.slice(0, 3).join(' ; ')}. Activez « Sécurité max » et réessayez.`, 'warn', 9000, open);
+  else
+    toast(`Enregistré et vérifié : ${r.name}`, 'ok', 5000, b ? null : open);
+  if (b) {
+    Object.assign(b.files[b.index], { status: r.leaks.length ? 'warn' : 'done', out: r.name });
+    nextBatch();
+  }
+}
+
+/* ---------- notifications & dialogues ---------- */
+function toast(msg, kind = 'ok', ms = 4500, action = null) {
+  const t = document.createElement('div');
+  t.className = `toast glass ${kind}`;
+  t.innerHTML = '<span class="dot"></span><div><span class="msg"></span></div>';
+  t.querySelector('.msg').textContent = msg;
+  if (action) {
+    const b = document.createElement('button');
+    b.className = 'btn act';
+    b.textContent = action.label;
+    b.onclick = () => { action.run(); t.remove(); };
+    t.lastChild.appendChild(b);
+  }
+  $('toasts').appendChild(t);
+  setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 300); }, ms);
+}
+function dialog(title, text, { input = null, value = '', ok = 'OK', cancel = 'Annuler' } = {}) {
+  return new Promise(resolve => {
+    $('modalTitle').textContent = title;
+    $('modalText').textContent = text;
+    $('modalOk').textContent = ok;
+    $('modalCancel').textContent = cancel;
+    const field = $('modalInput');
+    field.type = input || 'text';
+    field.value = value;
+    field.classList.toggle('hidden', !input);
+    $('modal').classList.remove('hidden');
+    (input ? field : $('modalOk')).focus();
+    const close = v => { $('modal').classList.add('hidden'); resolve(v); };
+    $('modalOk').onclick = () => close(input ? field.value : true);
+    $('modalCancel').onclick = () => close(null);
+    field.onkeydown = e => { if (e.key === 'Enter') $('modalOk').click(); if (e.key === 'Escape') close(null); };
+  });
+}
+
+/* ---------- à propos ---------- */
+async function openAbout() {
+  const a = await api().about();
+  $('aboutVersion').textContent = `Version ${a.version} · © ${new Date().getFullYear()} ${a.author}`;
+  $('aboutAuthor').textContent = a.author;
+  $('aboutTech').textContent = `PyMuPDF ${a.pymupdf} · pywebview ${a.webview} · Python ${a.python}`;
+  $('aboutPrefs').textContent = a.prefs;
+  $('aboutModal').classList.remove('hidden');
+  $('aboutModal').querySelector('.about-body').scrollTop = 0;
+}
+
+/* ---------- fenêtre (sans cadre Windows) ---------- */
+function setMaximized(on) { document.body.classList.toggle('maximized', on); }
+async function toggleMax() { setMaximized(await api().win_toggle_max()); }
+$('titlebar').addEventListener('pointerdown', async e => {
+  if (e.button !== 0 || e.detail > 1 || e.target.closest('.wctl')) return;
+  setMaximized(await api().win_drag());
+});
+$('titlebar').addEventListener('dblclick', e => { if (!e.target.closest('.wctl')) toggleMax(); });
+document.querySelectorAll('.rz').forEach(el =>
+  el.addEventListener('pointerdown', e => { if (e.button === 0) api().win_resize(el.dataset.edge); }));
+
+/* ---------- clavier, molette, glisser-déposer ---------- */
+document.addEventListener('keydown', e => {
+  const typing = e.target.tagName === 'INPUT';
+  if (!$('modal').classList.contains('hidden') || !$('prefsModal').classList.contains('hidden') ||
+      !$('aboutModal').classList.contains('hidden')) {
+    if (e.key === 'Escape') {
+      $('prefsModal').classList.add('hidden'); $('aboutModal').classList.add('hidden'); $('modalCancel').click();
+    }
+    return;
+  }
+  if (e.key === 'F1') { e.preventDefault(); openAbout(); }
+  else if (e.ctrlKey && e.key.toLowerCase() === 'o') { e.preventDefault(); openDialog(); }
+  else if (!state.doc) return;
+  else if (e.ctrlKey && e.key.toLowerCase() === 's') { e.preventDefault(); save(); }
+  else if (e.ctrlKey && e.key.toLowerCase() === 'z' && !typing) { e.preventDefault(); undo(); }
+  else if (e.ctrlKey && e.key.toLowerCase() === 'f') { e.preventDefault(); $('searchInput').focus(); }
+  else if (e.ctrlKey && (e.key === '+' || e.key === '=')) { e.preventDefault(); zoomBy(1); }
+  else if (e.ctrlKey && e.key === '-') { e.preventDefault(); zoomBy(-1); }
+  else if (e.key === 'Enter' && e.target.id === 'searchInput') markSearch();
+  else if (typing) return;
+  else if (e.key === 'PageDown' || e.key === 'ArrowRight') goto(state.page + 1);
+  else if (e.key === 'PageUp' || e.key === 'ArrowLeft') goto(state.page - 1);
+  else if (e.key.toLowerCase() === 'p') togglePreview();
+});
+$('stage').addEventListener('wheel', e => {
+  if (!e.ctrlKey) return;
+  e.preventDefault();
+  zoomBy(e.deltaY < 0 ? 1 : -1);
+}, { passive: false });
+document.addEventListener('contextmenu', e => { if (e.target.tagName !== 'INPUT') e.preventDefault(); });
+document.addEventListener('dragover', e => { e.preventDefault(); document.body.classList.add('dragging'); });
+document.addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('dragging'); });
+document.addEventListener('drop', e => e.preventDefault());
+</script>
+</body>
+</html>

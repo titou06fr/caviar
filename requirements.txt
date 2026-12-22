@@ -1,0 +1,9 @@
+# PyMuPDF 2.0 (MuPDF 1.28.5) décale le texte qui suit une zone caviardée de 7 à 8 pt :
+# des caractères voisins finissent cachés sous la zone. Rester en 1.26.7 tant que ce n'est pas corrigé
+# (test : caviarder un mot au milieu d'une ligne et comparer la position des mots suivants).
+pymupdf==1.26.7
+pywebview==6.2.1
+# uniquement pour générer les icônes
+pillow
+# uniquement pour fabriquer l'exécutable
+pyinstaller

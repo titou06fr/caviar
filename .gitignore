@@ -1,0 +1,9 @@
+dist/
+build/
+*.spec
+__pycache__/
+.pytest_cache/
+.claude/
+CLAUDE.md
+*.pdf
+preferences.json
