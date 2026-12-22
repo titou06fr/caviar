@@ -31,4 +31,4 @@ Pour fabriquer le programme : `python build.py`.
 
 ---
 
-Construit par Thierry « T-tøø » en dialoguant avec [Claude Code](https://claude.com/claude-code). D'autres projets sur [mon portfolio](https://titou06fr.github.io/portfolio/).
+Construit par Thierry « T-tøø » avec l'aide de [Claude](https://claude.com/claude-code). D'autres projets sur [mon portfolio](https://titou06fr.github.io/portfolio/).
