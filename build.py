@@ -1,4 +1,4 @@
-"""Fabrique Caviar.exe et le paquet à donner aux collègues.
+r"""Fabrique Caviar.exe et le paquet à donner aux collègues.
 
 Usage : python build.py
 Résultat : dist\Caviar\ (programme) et dist\Caviar-installation.zip
